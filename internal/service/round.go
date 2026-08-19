@@ -25,7 +25,7 @@ func (s *Service) changeCalibrationRun(ctx context.Context, meta RequestMeta, id
 		repo, ok := tx.(interface {
 			StartCalibrationRun(context.Context, string, int64) error
 			CompleteCalibrationRun(context.Context, string, int64) error
-			CancelCalibrationRunStateOnly(context.Context, string, int64) error
+			CancelCalibrationRun(context.Context, string, int64) error
 		})
 		if !ok {
 			return fmt.Errorf("case_recordBatch repository unavailable")
@@ -37,7 +37,7 @@ func (s *Service) changeCalibrationRun(ctx context.Context, meta RequestMeta, id
 		case domain.CalibrationRunCompleted:
 			err = repo.CompleteCalibrationRun(ctx, id, version)
 		case domain.CalibrationRunCancelled:
-			err = repo.CancelCalibrationRunStateOnly(ctx, id, version)
+			err = repo.CancelCalibrationRun(ctx, id, version)
 		}
 		if err != nil {
 			return err
