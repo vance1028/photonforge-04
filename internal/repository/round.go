@@ -26,25 +26,6 @@ func (t *transaction) CancelCalibrationRun(ctx context.Context, id string, versi
 	return changeCalibrationRun(ctx, t.tx, id, domain.CalibrationRunCancelled, version)
 }
 
-func (p *Postgres) CancelCalibrationRunStateOnly(ctx context.Context, id string, version int64) error {
-	return cancelCalibrationRunStateOnly(ctx, p.pool, id, version)
-}
-
-func (t *transaction) CancelCalibrationRunStateOnly(ctx context.Context, id string, version int64) error {
-	return cancelCalibrationRunStateOnly(ctx, t.tx, id, version)
-}
-
-func cancelCalibrationRunStateOnly(ctx context.Context, q sqler, id string, version int64) error {
-	result, err := q.Exec(ctx, `UPDATE calibration_runs SET status='cancelled',version=version+1,completed_at=now() WHERE id=$1 AND version=$2 AND status IN ('queued','running')`, id, version)
-	if err != nil {
-		return fmt.Errorf("cancel case_recordBatch: %w", err)
-	}
-	if result.RowsAffected() != 1 {
-		return domain.ErrConflict
-	}
-	return nil
-}
-
 func changeCalibrationRun(ctx context.Context, q sqler, id string, status domain.CalibrationRunStatus, version int64) error {
 	if status == domain.CalibrationRunCancelled {
 		var changed int
